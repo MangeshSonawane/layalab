@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Layalab v7</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f2ee,#16171a);--card:light-dark(#fff,#202226);--ink:light-dark(#1d1f23,#ecebe8);
+--muted:light-dark(#62656c,#a9acb3);--line:light-dark(#dcd8d0,#3a3d44);--accent:light-dark(#2f3f9e,#9aa6f5);--onaccent:light-dark(#fff,#14162a);
+--sam:light-dark(#c2410c,#fb923c);--onsam:light-dark(#fff,#2a1204);--stroke:light-dark(#8b90b8,#6d74a8);--warn:light-dark(#a33a12,#fdba74)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+main{max-width:760px;margin:0 auto;padding:18px 14px 40px}
+h1{font-size:26px;line-height:1.1;margin:4px 0 12px}h1 .ver{font-size:15px;font-weight:600;color:var(--muted);vertical-align:middle}
+.lead{color:var(--muted);margin:-6px 0 16px;font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 16px 14px;margin:0 0 14px}
+h2{font-size:18px;margin:10px 0 4px;display:flex;gap:8px;align-items:center}h2 .n{color:var(--sam)}
+h3{font-size:16px;margin:16px 0 6px}
+button,select,input{font:inherit;font-size:16px;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 12px}
+button{cursor:pointer}button:disabled{opacity:.45;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.main{background:var(--accent);border-color:var(--accent);color:var(--onaccent);font-weight:600}
+.optbtn{margin-left:auto;font-size:14px;min-height:36px;padding:3px 10px;color:var(--accent)}.optbtn[aria-expanded=true]{border-color:var(--accent)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:4px 0;border-bottom:1px solid var(--line)}
+.row>span:first-child{flex:none}.row input[type=text]{flex:1;max-width:66%}.row input[type=file]{border:0;padding:6px 0;max-width:68%;font-size:15px}
+.opts{border:1px solid var(--line);border-radius:8px;padding:2px 12px 10px;margin:4px 0 6px}
+.small{font-size:14px;color:var(--muted);margin:8px 0 0}.warn{color:var(--warn);font-weight:600}
+progress{width:100%;height:10px}
+.taal{display:flex;gap:8px;align-items:center;margin:8px 0 12px}.taal select{flex:1}.taal input{width:96px}
+.stage{border-block:1px solid var(--line);margin-inline:-16px}
+.count{display:flex;align-items:center;justify-content:center;gap:10px;height:84px;font-variant-numeric:tabular-nums}
+#matra{font-size:68px;line-height:84px;font-weight:700}#matra:empty{display:none}#matra.sam{color:var(--sam)}#of{color:var(--muted);font-size:18px}
+canvas{display:block;width:100%}
+#strip{height:150px;touch-action:pan-y;cursor:grab}#over{height:56px;touch-action:pan-y;cursor:pointer;border-top:1px solid var(--line)}
+.play{display:grid;grid-template-columns:1fr 1.6fr 1fr;gap:8px;margin:12px 0 8px}
+#mark{width:100%;min-height:68px;font-size:21px;font-weight:700;background:var(--sam);border-color:var(--sam);color:var(--onsam)}
+.edit{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.edit button{padding-inline:6px;line-height:1.25}
+.two{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}.edit span{align-self:center;text-align:center;line-height:1.25;font-variant-numeric:tabular-nums}
+.wide{width:100%;margin-top:8px}
+.check{display:flex;gap:10px;align-items:center;min-height:44px;margin-top:6px}.check input{width:22px;min-height:22px;height:22px;flex:none;accent-color:var(--accent)}
+#fit{margin:12px 0 4px}
+#say{font-size:20px;line-height:1.35;font-weight:600;margin:8px 0 0}#hint{margin:4px 0 0}#chips:not(:empty){margin-top:10px}.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{border-color:var(--accent)}.chips .more{border-color:var(--line);color:var(--muted)}.chips small{color:var(--muted);font-size:13px}
+#hearlist,#seclist{display:grid;gap:8px}#hearlist button,#seclist button{text-align:left;line-height:1.35}#hearlist button[aria-current=true],#seclist button[aria-current=true]{border-color:var(--accent);border-width:2px}#hearlist small,#seclist small{display:block;color:var(--muted);font-size:14px}
+.end{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.foot{color:var(--muted);font-size:13px;margin-top:20px}
+</style></head><body><main>
+<h1>Layalab <span class="ver">v7</span></h1>
+<p class="lead" id="lead">Open a recording to see its laya and how many matras its cycle has. Mark a sam and choose the taal, and all the matras are filled in. Everything runs on this device; nothing is uploaded.</p>
+
+<section class="card">
+<h2><span class="n">1</span> Recording</h2>
+<label class="row"><span>Audio file</span><input type="file" id="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.flac,.ogg"></label>
+<p class="small" id="state" role="status">MP3, M4A, AAC, WAV, FLAC or OGG.</p>
+<progress id="prog" max="1" hidden></progress>
+</section>
+
+<section class="card" id="work" hidden>
+<h2><span class="n">2</span> Sam and taal <button class="optbtn" id="optbtn" aria-expanded="false" aria-controls="opts">⚙ Options</button></h2>
+<div class="opts" id="opts" hidden>
+<p class="small">If the matras begin too early or too late, go to where the tabla starts and press this.</p>
+<button class="wide" id="from">Taal starts here</button>
+<button class="wide" id="auto" hidden>Find start and end by itself again</button>
+<p class="small">If the matras are counted at double or half the speed you feel, change that here.</p>
+<div class="edit" style="grid-template-columns:1fr 1fr"><button id="slow">Matras are half as fast</button><button id="fast">Matras are twice as fast</button></div>
+<button class="wide" id="clear">Remove all marks</button>
+</div>
+<div id="answer"><p id="say" role="status"></p><p class="small" id="hint"></p><div class="chips" id="chips"></div></div>
+<div class="taal"><label for="taal" id="taalname">Taal</label><select id="taal"></select><input id="matras" type="number" inputmode="numeric" min="2" max="64" aria-label="Number of matras" placeholder="Matras" hidden></div>
+<div class="stage">
+<div class="count"><span id="matra"></span><span id="of"></span></div>
+<canvas id="strip" tabindex="0" aria-label="Strokes around the current position. Drag to move."></canvas>
+<canvas id="over" aria-label="Whole recording. Tap to jump."></canvas>
+</div>
+<div class="play"><button id="back">Back 5 s</button><button id="play" class="main">Play</button><button id="fwd">On 5 s</button></div>
+<button id="mark">Mark sam</button>
+<div class="edit" id="samnav" hidden><button id="samback">Previous sam</button><span id="samno" role="status"></span><button id="samfwd">Next sam</button></div>
+<div class="edit" id="samedit" hidden><button id="prev">1 matra earlier</button><button id="next">1 matra later</button><button id="del">Remove sam</button></div>
+<div class="edit two"><button id="stopt" hidden>Taal stops here</button><button id="nogap" hidden>Remove this gap</button></div>
+<p id="fit" role="status"></p>
+<button class="wide" id="left" hidden>The playing left the taal in between</button>
+<button class="wide" id="force" hidden></button>
+<button class="wide" id="sec" hidden></button>
+<label class="check"><input type="checkbox" id="click">Click on every matra while playing (higher click on sam)</label>
+<div id="found" hidden><h3>Cycles found in the recording</h3><div id="hearlist"></div><p class="small">Found by itself, so check by ear. Times are rough.</p></div>
+<div id="secs" hidden><h3>Sections</h3><div id="seclist"></div></div>
+</section>
+
+<section class="card" id="keep" hidden>
+<h2><span class="n">3</span> Save the marks</h2>
+<label class="row"><span>Raag</span><input id="raag" type="text" maxlength="60" placeholder="Optional"></label>
+<label class="row"><span>Note</span><input id="note" type="text" maxlength="400" placeholder="Optional"></label>
+<div class="end"><button id="save" class="main">Save marks to a file</button></div>
+<p class="small" id="saved" role="status">Your marks are also remembered on this device, for when you open the same recording again.</p>
+<label class="row"><span>Open saved marks</span><input type="file" id="open" accept=".json,application/json"></label>
+</section>
+<p class="foot">Layalab v7. Part of the same suite as Swara Lab.</p>
+</main>
+<script type="text/plain" id="wk">// Matra tracker: tabla onsets from the audio, then the most likely run of matras through the sams marked by ear.
+const HOP = 256, NFFT = 1024, RATE = 22050, FPS = RATE / HOP;
+// band edges in Hz: baya, low dayan, mid, slap, sizzle
+const EDGES = [40, 140, 300, 900, 2500, 5000, 10000], NB = EDGES.length - 1;
+
+function makeFFT(n) {
+  const bits = Math.log2(n), rev = new Uint32Array(n), cos = new Float64Array(n / 2), sin = new Float64Array(n / 2);
+  for (let i = 0; i < n; i++) { let r = 0; for (let b = 0; b < bits; b++) if (i >> b & 1) r |= 1 << (bits - 1 - b); rev[i] = r; }
+  for (let i = 0; i < n / 2; i++) { cos[i] = Math.cos(2 * Math.PI * i / n); sin[i] = -Math.sin(2 * Math.PI * i / n); }
+  return (re, im) => {
+    for (let i = 0; i < n; i++) { const j = rev[i]; if (j > i) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; } }
+    for (let s = 2; s <= n; s *= 2) { const h = s / 2, st = n / s;
+      for (let a = 0; a < n; a += s) for (let k = 0; k < h; k++) {
+        const c = cos[k * st], d = sin[k * st], p = a + k, q = p + h, x = re[q] * c - im[q] * d, y = re[q] * d + im[q] * c;
+        re[q] = re[p] - x; im[q] = im[p] - y; re[p] += x; im[p] += y; } }
+  };
+}
+
+// 40 log-spaced channels; onset strength per channel is the rise in log level over two frames
+function onsets(y, progress) {
+  const N = Math.floor(y.length / HOP), CH = 40, half = NFFT / 2, fft = makeFFT(NFFT), win = new Float64Array(NFFT);
+  for (let i = 0; i < NFFT; i++) win[i] = .5 - .5 * Math.cos(2 * Math.PI * i / NFFT);
+  const hz = RATE / NFFT, e = Array.from({ length: CH + 1 }, (_, i) => Math.round(40 * Math.pow(250, i / CH) / hz));
+  for (let i = 1; i <= CH; i++) e[i] = Math.max(e[i], e[i - 1] + 1);
+  const mid = Array.from({ length: CH }, (_, i) => (e[i] + e[i + 1]) / 2 * hz), band = mid.map(m => { let b = 0; while (b < NB - 1 && m >= EDGES[b + 1]) b++; return b; });
+  const L = new Float32Array(N * CH), re = new Float64Array(NFFT), im = new Float64Array(NFFT);
+  // two real frames per transform
+  for (let f = 0; f < N; f += 2) {
+    const a = f * HOP - half, b = a + HOP;
+    for (let i = 0; i < NFFT; i++) { re[i] = (y[a + i] || 0) * win[i]; im[i] = (y[b + i] || 0) * win[i]; }
+    fft(re, im);
+    for (let c = 0; c < CH; c++) { let p = 0, q = 0;
+      for (let k = e[c]; k < e[c + 1] && k < half; k++) { const j = NFFT - k, r1 = re[k] + re[j], i1 = im[k] - im[j], r2 = im[k] + im[j], i2 = re[j] - re[k]; p += r1 * r1 + i1 * i1; q += r2 * r2 + i2 * i2; }
+      L[f * CH + c] = p; if (f + 1 < N) L[(f + 1) * CH + c] = q; }
+    if (progress && f % 4000 === 0) progress(f / N);
+  }
+  let mx = 0; const s = []; for (let i = 0; i < L.length; i += 97) s.push(L[i]); s.sort((a, b) => a - b); mx = s[Math.floor(s.length * .99)] || 1;
+  for (let i = 0; i < L.length; i++) L[i] = Math.log1p(1000 * L[i] / mx);
+  const B = Array.from({ length: NB }, () => new Float32Array(N)), odf = new Float32Array(N), nb = new Float32Array(NB); band.forEach(b => nb[b]++);
+  for (let f = 1; f < N - 1; f++) for (let c = 0; c < CH; c++) { const d = L[(f + 1) * CH + c] - L[(f - 1) * CH + c]; if (d > 0) { B[band[c]][f] += d / nb[band[c]]; odf[f] += d / CH; } }
+  const m = box(odf, 87), raw = odf.map((v, i) => Math.max(0, v - m[i]));
+  return { n: N, odf, bands: B, raw, x: smooth(level(odf)) };
+}
+
+const box = (x, w) => { const n = x.length, c = new Float64Array(n + 1), o = new Float32Array(n), h = w >> 1; for (let i = 0; i < n; i++) c[i + 1] = c[i] + x[i]; for (let i = 0; i < n; i++) { const a = Math.max(0, i - h), b = Math.min(n, i + h + 1); o[i] = (c[b] - c[a]) / (b - a); } return o; };
+// remove the slow background, then scale to the loudness of the strokes around each moment
+function level(x) {
+  const n = x.length, m = box(x, 87), a = new Float32Array(n); let tot = 0;
+  for (let i = 0; i < n; i++) { a[i] = Math.max(0, x[i] - m[i]); tot += a[i]; }
+  const s = box(a, 700), g = .3 * tot / n + 1e-9, o = new Float32Array(n);
+  for (let i = 0; i < n; i++) o[i] = Math.min(6, a[i] / (s[i] + g));
+  return o;
+}
+
+const smooth = x => { const o = new Float32Array(x.length); for (let i = 2; i < x.length - 2; i++) o[i] = .25 * (x[i - 2] + x[i + 2]) + .6 * (x[i - 1] + x[i + 1]) + x[i]; return o; };
+
+const COST = { lam: 1.5e4, jit: 150, first: 2000 }, STEP = .0125;
+// Most likely run of matras from frame s forward to frame e. Each state is (frame of a matra, period): the period may only
+// drift slowly, single matras may fall a little early or late. The run has to pass through every frame in `pins`.
+// lo, hi: limits of the period; a performance speeds up more than it slows down.
+// unit: score is counted per this many frames. must: the run ends exactly on e. mod: the number of matras from s to e has to be a multiple of this.
+function run(x, s, e, P0, { pins = [], must = false, mod = 1, lo = P0 * .62, hi = P0 * 1.45, unit = P0 } = {}) {
+  const { lam, jit, first } = COST, n = e - s + 1, K = Math.ceil(Math.log(hi / lo) / STEP) + 1, per = Float32Array.from({ length: K }, (_, k) => lo * Math.exp(k * STEP)), mid = per.map(p => Math.round(p));
+  const J = Math.max(2, Math.ceil(P0 * .04)), W = 4, NEG = -1e9, Q = K * mod, R = Math.ceil(hi) + J + 2;
+  const M = new Float32Array(R * Q).fill(NEG), S = new Float32Array(Q), bk = new Uint8Array(n * Q), bd = new Int8Array(n * Q);
+  const cost = Float32Array.from({ length: 2 * W + 1 }, (_, i) => lam * ((i - W) * STEP) ** 2), P = pins.filter(p => p > s && p <= e).map(p => p - s).sort((a, b) => a - b);
+  const spread = t => { const o = (t % R) * Q, h = t * Q; for (let c = 0; c < mod; c++) for (let k = 0, i = c * K; k < K; k++, i++) { let b = NEG, a = k; const z = Math.min(K - 1, k + W); for (let q = Math.max(0, k - W); q <= z; q++) { const v = S[c * K + q] - cost[q - k + W]; if (v > b) { b = v; a = q; } } M[o + i] = b; bk[h + i] = a; } };
+  S.fill(NEG); for (let k = 0; k < K; k++) S[k] = -first * Math.log(per[k] / P0) ** 2;
+  spread(0);
+  let pi = 0, wall = 0, best = NEG, bt = 0, bs = 0;
+  for (let t = 1; t < n; t++) {
+    while (pi < P.length && P[pi] < t) wall = P[pi++];
+    const h = t * Q; let any = false; S.fill(NEG);
+    for (let c = 0; c < mod; c++) { const f = ((c + mod - 1) % mod) * K;
+      for (let k = 0; k < K; k++) { const p = per[k], m = mid[k]; let b = NEG, a = 0;
+        for (let j = -J; j <= J; j++) { const u = t - m - j; if (u < wall || u >= t) continue; const v0 = M[(u % R) * Q + f + k]; if (v0 < NEG / 2) continue; const r = (m + j - p) / p, v = v0 - jit * r * r; if (v > b) { b = v; a = j; } }
+        if (b > NEG / 2) { const i = c * K + k; S[i] = b + x[s + t] * p / unit; bd[h + i] = a; any = true; if (must ? t == n - 1 && c == 0 && S[i] > best : t + p >= n - 1 && S[i] > best) { best = S[i]; bt = t; bs = i; } } } }
+    if (any) spread(t); else M.fill(NEG, (t % R) * Q, (t % R + 1) * Q);
+  }
+  if (best <= NEG / 2) return null;
+  const out = []; let t = bt, c = bs / K | 0, k = bs % K;
+  while (t > 0) { out.push(s + t); const u = t - mid[k] - bd[t * Q + c * K + k]; c = (c + mod - 1) % mod; k = bk[u * Q + c * K + k]; t = u; }
+  out.push(s); return { beats: out.reverse(), score: best, last: per[bs % K] };
+}
+
+// the stroke nearest to a tap, in frames; the tap itself when nothing was struck there
+function snap(x, f, P) { const w = Math.min(10, .2 * P); let b = 1.2, s = Math.round(f); for (let i = Math.max(0, Math.ceil(f - w)); i <= f + w && i < x.length; i++) { const v = x[i] * Math.exp(-.5 * ((i - f + 2) / (w * .6)) ** 2); if (v > b) { b = v; s = i; } } return s; }
+
+// period of the matra around frame f: try the spacings at which the strokes repeat, and keep the one whose matras land on the strongest strokes.
+// Spacings near 0.55 s are preferred when several fit.
+function period(x, f, span = 16) {
+  const n = Math.min(x.length, Math.round(span * FPS)), a = Math.max(0, Math.min(Math.round(f), x.length - n)), y = x.subarray(a, a + n), L = Math.min(Math.ceil(1.4 * FPS), n >> 1); let m = 0; for (const v of y) m += v / y.length;
+  const r = new Float32Array(L + 2); for (let l = 0; l < r.length; l++) { let s = 0; for (let i = 0; i + l < y.length; i++) s += (y[i] - m) * (y[i + l] - m); r[l] = s / (y.length - l); }
+  const c = []; for (let l = Math.round(.25 * FPS); l <= L; l++) if (r[l] >= r[l - 1] && r[l] >= r[l + 1] && r[l] > 0) c.push(l);
+  c.sort((p, q) => r[q] - r[p]); let b = 0, P = .55 * FPS;
+  for (const l of c.slice(0, 8)) { const q = run(y, Math.max(0, Math.min(Math.round(f) - a, n - 3 * l)), n - 1, l, { lo: l * .9, hi: l * 1.1 }); if (!q || q.beats.length < 4) continue;
+    let v = 0; for (const t of q.beats) v += y[t] / q.beats.length; v *= Math.exp(-.5 * (Math.log2(l / FPS / .55) / .9) ** 2); if (v > b) { b = v; P = (q.beats.at(-1) - q.beats[0]) / (q.beats.length - 1); } }
+  return P;
+}
+
+// Fill in one section. pins: frames the matras have to pass through, the first one starts the section. end: frame of the next section's first sam, or null.
+// P0: matra period to start from.
+function fillSection(x, pins, end, P0, back = false) {
+  const all = end == null ? pins : [...pins, end], f = run(x, pins[0], end ?? x.length - 1, P0, { pins: all, must: end != null });
+  let beats = f ? f.beats : all;
+  if (back && pins[0] > P0) { const r = run(Float32Array.from(x.subarray(0, pins[0] + 1)).reverse(), 0, pins[0], P0); if (r) beats = r.beats.slice(1).reverse().map(t => pins[0] - t).concat(beats); }
+  return beats;
+}
+
+// Count again between two sams so that whole cycles of n matras fit. count: matras found there so far.
+// Returns the run and what it costs against the free count; null when the gap is too long to do in one go.
+// before: matra period just before the gap; a count that keeps that laya is preferred.
+function refit(x, a, b, n, count, before) {
+  const g = b - a, unit = g / Math.max(1, count), free = run(x, a, b, unit, { must: true, unit }); let best = null;
+  for (const m of new Set([Math.max(1, Math.floor(count / n)), Math.ceil(Math.max(1, count) / n)])) {
+    const P = g / m / n, lo = P * .78, hi = P * 1.28, K = Math.ceil(Math.log(hi / lo) / STEP) + 1; if (P < .12 * FPS) continue; if (g * K * n > 2.5e7) return null;
+    const r = run(x, a, b, P, { must: true, mod: n, lo, hi, unit }); if (r && (!best || r.score > best.score)) best = r; }
+  const jump = p => 300 * Math.log(p / before) ** 2;
+  return best && { ...best, cost: (free ? free.score - best.score : 0) + jump(g / (best.beats.length - 1)) - jump(unit) };
+}
+
+// Indexes of the first and last matra with tabla under them, going outwards from the marked sams i0..i1.
+// raw: onset curve before levelling, where tabla strokes stand far above the melody.
+function tablaRange(raw, beats, i0, i1) {
+  const v = beats.map(f => Math.max(raw[f] || 0, raw[f - 1] || 0, raw[f + 1] || 0)), med = a => a.sort((p, q) => p - q)[a.length >> 1];
+  const go = (i, d) => { let last = i; for (let k = i; k >= 0 && k < v.length; k += d) {
+    const back = [], on = []; for (let j = 0; j < 32 && v[k - d * j] != null; j++) back.push(v[k - d * j]); for (let j = 0; back.length < 32 && v[k + d * j] != null && j < 32; j++) back.push(v[k + d * j]); for (let j = 1; j <= 12 && v[k + d * j] != null; j++) on.push(v[k + d * j]);
+    const ref = med(back); if (v[k] > .4 * ref) last = k; if (on.length > 2 && med(on) < .3 * ref) { for (let j = 1; j <= 4; j++) if (v[k + d * j] > .6 * ref) last = k + d * j; break; } } return last; };
+  return [go(i0, -1), go(i1, 1)];
+}
+
+// Work out all matras. sections: [{ taps: [{ f, exact, force }], n, factor, period }], f in frames (exact: not a tap, use as it is),
+// period: matra period to start from in frames when it is known, n matras in the taal or 0, one section per change of sam, laya or taal.
+// A later sam that already falls on a whole number of cycles leaves the matras alone. One that doesn't makes the matras before it be counted again;
+// when that would need an unlikely laya it is reported in `off` instead, unless the listener forces it. quiet: matras counted there until the tabla falls silent, if it does.
+// A section with a gap (a frame) begins after the playing left the taal there: no matras between that frame and its first sam.
+// from, to: frames where the listener says the taal starts and ends.
+function fillAll({ x: whole, raw }, sections, from = null, to = null) {
+  const place = (t, P) => t.exact ? Math.round(t.f) : snap(whole, t.f, P);
+  const starts = sections.map(s => place(s.taps[0], .5 * FPS)), beats = [], out = [], nearest = (a, f) => { let b = 0; for (let i = 1; i < a.length; i++) if (Math.abs(a[i] - f) < Math.abs(a[b] - f)) b = i; return b; };
+  sections.forEach((s, q) => { const x = whole.subarray(0, sections[q + 1]?.gap != null ? Math.max(starts[q] + 2, Math.round(sections[q + 1].gap) + 1) : whole.length);
+    const gap = sections[q + 1]?.gap ?? null, end = q + 1 < starts.length && gap == null ? starts[q + 1] : null, a = starts[q], n = s.n, was = s.gap != null && beats.length > 8 ? beats.slice(-17) : null;
+    // with a gap the section stops there, and the one after it begins at the laya the playing left with
+    let P = s.period ? s.period * (s.factor || 1) : was ? (was.at(-1) - was[0]) / (was.length - 1) * (s.factor || 1) / (sections[q - 1].factor || 1) : period(x, a) * (s.factor || 1);
+    // two sams are at least one cycle apart, which settles laya that was taken as half as fast
+    if (n && s.taps[1]) { const g = s.taps[1].f - a, c = Math.max(1, Math.round(g / n / P)), p = g / n / c; if (Math.abs(Math.log(p / P)) < .3 || (g / n < .7 * P && (s.factor || 1) == 1)) P = p; }
+    let b = fillSection(x, [a], end, P, q == 0), prev = b.indexOf(a); const idx = [prev], off = [];
+    for (let i = 1; i < s.taps.length; i++) { let k = nearest(b, s.taps[i].f); const count = k - prev, far = Math.abs(b[k] - s.taps[i].f + 3) > .22 * ((b[k + 1] ?? 2 * b[k] - b[k - 1]) - b[k]);
+      if (n && (count % n || far)) { const p0 = b[prev], z = Math.max(0, prev - 9), before = prev - z > 3 ? (p0 - b[z]) / (prev - z) : P, loc = count > 0 ? (b[k] - p0) / count : P, p1 = place(s.taps[i], loc), r = p1 > p0 + loc ? refit(x, p0, p1, n, count, before) : null;
+        if (r && (s.taps[i].force || r.cost < (count % n ? 10 : 1.5))) { b = b.slice(0, prev).concat(r.beats.slice(0, -1), fillSection(x, [p1], end, r.last)); k = b.indexOf(p1); }
+        else if (count % n) { const q = tablaRange(raw, b.slice(0, k + 1), prev, prev)[1]; off.push({ i, count, canFit: !!r, quiet: k - q > 4 ? q - prev : null }); } }
+      idx.push(k); prev = k; }
+    if (q && beats.at(-1) === b[0]) beats.pop();
+    const base = beats.length; for (const f of b) beats.push(f); out.push({ start: base + idx[0], marks: idx.map(i => i + base), off, period: P });
+  });
+  const lo = out[0].marks[0], hi = out.at(-1).marks.at(-1); let [i0, i1] = tablaRange(raw, beats, lo, hi);
+  if (from != null) i0 = Math.min(lo, nearest(beats, from)); if (to != null) i1 = Math.max(hi, nearest(beats, to));
+  for (const o of out) { o.start -= i0; o.marks = o.marks.map(i => i - i0); }
+  return { beats: beats.slice(i0, i1 + 1), sections: out };
+}
+
+// Finds the laya and the length of the cycle with no marks. Input: what onsets() in tracker.js returns.
+// 1. autoBeats follows an even pulse through the whole recording. 2. findCycles looks in each stretch for the number of pulses
+// after which the strokes repeat. 3. The pulse can be the matra, half a matra or two matras, so each stretch gets a list of readings.
+const CY = { WIN: 75, STEP: 25, MIN: 5, MAX: 40, NEAR: .92, LOW: .04, FAINT: .015, HIGH: .1, COUNTS: [6, 7, 8, 9, 10, 11, 12, 14, 15, 16] };
+
+// Most likely run of pulses, .29 to 2.1 s apart. State: (period, place within it); the period may change only on a pulse.
+function autoBeats(raw, fps, lam = 60) {
+  const n = raw.length, dec = 2, T = Math.floor(n / dec), rate = fps / dec, c = new Float64Array(n + 1); for (let i = 0; i < n; i++) c[i + 1] = c[i] + raw[i];
+  const g = .3 * c[n] / n + 1e-9, on = new Float32Array(T), no = new Float32Array(T);
+  for (let t = 0; t < T; t++) { const f = t * dec, a = Math.max(0, f - 350), b = Math.min(n, f + 350); let v = 0; for (let i = Math.max(0, f - 1); i < Math.min(n, f + 3); i++) v = Math.max(v, raw[i]);
+    const q = Math.min(8, Math.max(1e-3, v / ((c[b] - c[a]) / (b - a) + g))) / 2.5, r = q ** 1.5, p = Math.min(.995, Math.max(.005, r / (1 + r))); on[t] = Math.log(p); no[t] = Math.log((1 - p) / 12); }
+  const per = [...new Set(Array.from({ length: 60 }, (_, i) => Math.round(rate * .29 * Math.pow(2.1 / .29, i / 59))))], K = per.length, off = new Int32Array(K + 1); per.forEach((p, k) => off[k + 1] = off[k] + p);
+  const cost = new Float32Array(K * K); for (let k = 0; k < K; k++) for (let j = 0; j < K; j++) cost[k * K + j] = lam * Math.abs(Math.log(per[k] / per[j]));
+  // each period keeps a ring, so moving on by one frame costs one step per period; the "no stroke" scores are added up on the side
+  const ring = new Float64Array(off[K]), from = new Uint8Array(T * K), end = new Float64Array(K); let sum = 0;
+  for (let t = 0; t < T; t++) {
+    for (let k = 0; k < K; k++) end[k] = ring[off[k] + t % per[k]] + sum;
+    sum += no[t];
+    for (let k = 0; k < K; k++) { let m = -Infinity, a = 0; for (let j = 0; j < K; j++) { const v = end[j] - cost[k * K + j]; if (v > m) { m = v; a = j; } } from[t * K + k] = a; ring[off[k] + t % per[k]] = m + on[t] - sum; }
+  }
+  let best = -Infinity, k = 0, t = 0; for (let j = 0; j < K; j++) for (let d = 0; d < per[j] && d < T; d++) { const u = T - 1 - d, v = ring[off[j] + u % per[j]]; if (v > best) { best = v; k = j; t = u; } }
+  const out = []; while (t >= 0) { out.push(t * dec); k = from[t * K + k]; t -= per[k]; }
+  return out.reverse();
+}
+
+// stroke strength in each band on every pulse and halfway between
+function pulseFeatures(bands, beats) {
+  const D = bands.length * 2, F = new Float32Array((beats.length - 1) * D);
+  for (let i = 0; i + 1 < beats.length; i++) for (let h = 0; h < 2; h++) { const f = Math.round(beats[i] + h * (beats[i + 1] - beats[i]) / 2);
+    bands.forEach((b, q) => { let v = 0; for (let j = Math.max(0, f - 3); j <= f + 4 && j < b.length; j++) v = Math.max(v, b[j]); F[i * D + h * bands.length + q] = v; }); }
+  return { F, D };
+}
+
+// share of the variation explained by a pattern that repeats every c pulses, corrected so that chance gives 0
+function repeats({ F, D }, a, z) {
+  const N = z - a, X = new Float32Array(N * D), r = {};
+  for (let d = 0; d < D; d++) { let m = 0, s = 0; for (let i = 0; i < N; i++) m += F[(a + i) * D + d] / N; for (let i = 0; i < N; i++) s += (F[(a + i) * D + d] - m) ** 2 / N; s = Math.sqrt(s) + 1e-9; for (let i = 0; i < N; i++) X[i * D + d] = Math.max(-3, Math.min(3, (F[(a + i) * D + d] - m) / s)); }
+  let tot = 0; for (const v of X) tot += v * v;
+  for (let c = CY.MIN; c <= CY.MAX && N >= 3 * c; c++) { const m = new Float64Array(c * D), k = new Int32Array(c); for (let i = 0; i < N; i++) { k[i % c]++; for (let d = 0; d < D; d++) m[i % c * D + d] += X[i * D + d]; }
+    let fit = 0; for (let j = 0; j < c; j++) for (let d = 0; d < D; d++) fit += m[j * D + d] ** 2 / k[j]; r[c] = 1 - (tot - fit) / (N - c) / (tot / (N - 1)); }
+  return r;
+}
+
+// the shortest cycle that explains nearly as much as the best one, and how far it is ahead of cycles that are not its multiples or parts
+function pick(r) {
+  const c = Object.keys(r).map(Number); if (!c.length) return { n: 0, lead: 0 }; const top = c.reduce((a, b) => r[b] > r[a] ? b : a), n = c.find(k => top % k == 0 && r[k] >= CY.NEAR * r[top]) || top;
+  return { n, lead: r[n] - Math.max(0, ...c.filter(k => k % n && n % k).map(k => r[k])) };
+}
+
+// Ways to read a cycle of n pulses as a taal, likeliest first. speed: matras per pulse.
+// twice: the pattern of 2n pulses explains clearly more than that of n, so n is likely only half a cycle.
+// pace: pulses a minute. A 14-matra taal is rarely that fast, so a quick 14 is more likely Rupak counted in half matras.
+function readings(n, twice = false, pace = 0) {
+  const out = [], add = (m, speed) => { if (CY.COUNTS.includes(m) && !out.some(o => o.matras == m && o.speed == speed)) out.push({ matras: m, speed }); };
+  if (n == 14 && pace > 140) add(7, .5);
+  if (twice) add(n, .5);
+  if (n == 8 || n == 5) add(2 * n, 1);   // the two halves of Teentaal and Jhaptaal sound alike
+  add(n, 1); if (n >= 9) add(n, .5); if (n % 2 == 0) add(n / 2, .5); add(2 * n, 1); add(2 * n, 2); return out;
+}
+
+// Stretches of the recording with one cycle: { from, to (frames), pulses, readings: [{ matras, laya: [start, end] in matras a minute }], sure: 'high' | 'low' }.
+// Stretches where nothing repeats (alaap, solo, unclear) are left out.
+function findCycles(on, fps) {
+  const beats = autoBeats(on.raw, fps), P = pulseFeatures(on.bands, beats), W = [], at = f => { let l = 0, h = beats.length; while (l < h) { const m = l + h >> 1; beats[m] < f ? l = m + 1 : h = m; } return l; }, end = beats.length - 1, last = on.n / fps;
+  for (let s = 0; s == 0 || s + CY.WIN - CY.STEP < last; s += CY.STEP) { const a = at(s * fps), z = Math.min(end, at((s + CY.WIN) * fps)); if (z - a < 24) continue; const r = repeats(P, a, z); W.push({ s, r, ...pick(r) }); }
+  const kin = (a, b) => Math.max(a, b) % Math.min(a, b) == 0 && Math.max(a, b) <= 4 * Math.min(a, b), runs = [];
+  for (const w of W) { if (w.lead < CY.LOW) continue; const g = runs.at(-1); if (g && w.s - g.at(-1).s <= 3 * CY.STEP && kin(w.n, g.n)) g.push(w); else { const q = [w]; q.n = w.n; runs.push(q); } }
+  // the ends of a stretch are often played freely: take in the windows next to it that still show the same cycle, only less clearly
+  for (const g of runs) g.core = [...g];
+  for (const g of runs) { const used = w => runs.some(q => q.includes(w)); for (const d of [-1, 1]) for (;;) { const e = d < 0 ? g[0] : g.at(-1), w = W[W.indexOf(e) + d]; if (!w || used(w) || w.lead < CY.FAINT || !kin(w.n, g.n)) break; d < 0 ? g.unshift(w) : g.push(w); } }
+  const out = []; for (const g of runs) { const r = {}; for (const c of Object.keys(g.core[0].r)) if (g.core.every(w => c in w.r)) r[c] = g.core.reduce((s, w) => s + w.r[c], 0) / g.core.length;
+    const { n, lead } = pick(r), from = g[0].s + CY.STEP * (g[0].s ? 1 : 0), to = Math.min(last, g.at(-1).s + CY.WIN - (g.at(-1).s + CY.WIN < last ? CY.STEP : 0)), a = at(from * fps), z = Math.min(end, at(to * fps)), mid = (i, j) => { const d = []; for (let q = i; q < j; q++) d.push(beats[q + 1] - beats[q]); const m = d.sort((p, q) => p - q)[d.length >> 1], e = d.filter(v => Math.abs(v - m) < .15 * m); return 60 * fps * e.length / e.reduce((p, q) => p + q, 0); }, w = Math.min(48, z - a),
+      top = g.map(w => w.lead).sort((p, q) => p - q)[g.length >> 1], clear = g.filter(w => w.lead >= .5 * top), a1 = Math.min(z - w, Math.max(a, at((clear[0].s + CY.WIN / 2) * fps) - (w >> 1))), z1 = Math.max(a + w, Math.min(z, at((clear.at(-1).s + CY.WIN / 2) * fps) + (w >> 1))), rd = readings(n, r[2 * n] > 1.03 * r[n], mid(a1, a1 + w));
+    if (w < 24 || !rd.length) continue; out.push({ from: from * fps, to: to * fps, pulses: n, lead, sure: lead >= CY.HIGH && g.core.length > 1 ? 'high' : 'low', readings: rd.map(o => ({ matras: o.matras, laya: [mid(a1, a1 + w) * o.speed, mid(z1 - w, z1) * o.speed] })) }); }
+  return { beats, cycles: out, windows: W };
+}
+
+// Runs the tracker away from the page. Messages in: {audio} once per recording, then {fill} with the marked sams.
+let onset = null; const LATE = .017;
+onmessage = e => { const m = e.data;
+  try {
+    if (m.audio) { onset = null; onset = onsets(m.audio, p => postMessage({ id: m.id, progress: p }));
+      const cycles = findCycles(onset, FPS).cycles.map(c => ({ from: c.from / FPS, to: c.to / FPS, sure: c.sure, readings: c.readings })), step = .02, n = Math.floor(m.audio.length / RATE / step), s = new Float32Array(n), r = onset.raw; for (let k = 0; k < n; k++) { const f = Math.floor(k * step * FPS); s[k] = Math.max(r[f] || 0, r[f + 1] || 0, r[f + 2] || 0); }
+      const top = Float32Array.from(s).sort()[Math.floor(n * .995)] || 1; postMessage({ id: m.id, step, cycles, strokes: Uint8Array.from(s, v => Math.min(99, 99 * Math.pow(v / top, .7))) }); }
+    else if (m.fill) { const fr = t => (t + LATE) * FPS, r = fillAll(onset, m.fill.map(s => ({ ...s, period: s.laya ? 60 * FPS / s.laya : 0, gap: s.gap == null ? null : fr(s.gap), taps: s.taps.map(t => ({ ...t, f: fr(t.t) })) })), m.from == null ? null : fr(m.from), m.to == null ? null : fr(m.to));
+      postMessage({ id: m.id, beats: r.beats.map(f => +(f / FPS - LATE).toFixed(3)), sections: r.sections.map(s => ({ ...s, period: s.period / FPS })) }); }
+  } catch (err) { postMessage({ id: m.id, error: String(err && err.message || err) }); } };
+</script>
+<script>// Opens a recording a piece at a time, so that a phone never holds the whole
+// unpacked stereo file, and progress can be shown.
+//   readFile(file, onProgress) -> all its bytes
+//   unpackPieces(bytes, rate, onProgress) -> mono Float32Array at `rate`,
+//   or null when it is not M4A with AAC (then use decodeAudioData on all of it).
+// onProgress(0..1) may throw to stop.
+const PIECE = 30, LEAD = 10, STUCK = 20000; // seconds per piece, extra frames each side, ms without an answer
+
+async function readFile(file, onProgress) {
+  const out = new Uint8Array(file.size), step = 1 << 20;
+  for (let i = 0; i < file.size; i += step) {
+    out.set(new Uint8Array(await inTime(file.slice(i, i + step).arrayBuffer(), 'the phone stopped handing over the file')), i);
+    onProgress(Math.min(1, (i + step) / file.size));
+  }
+  return out;
+}
+
+function inTime(promise, why) {
+  let t;
+  return Promise.race([promise, new Promise((_, no) => { t = setTimeout(() => no(Error(why)), STUCK); })]).finally(() => clearTimeout(t));
+}
+
+// Where each AAC frame sits in the file, from the MP4 tables (ordinary or fragmented).
+function aacFrames(u8) {
+  const v = new DataView(u8.buffer, u8.byteOffset, u8.byteLength), u32 = p => v.getUint32(p), u64 = p => u32(p) * 2 ** 32 + u32(p + 4);
+  const name = p => String.fromCharCode(u8[p], u8[p + 1], u8[p + 2], u8[p + 3]);
+  const boxes = (a, z) => { const r = []; while (a + 8 <= z) { let n = u32(a), h = 8; if (n == 1) { n = u64(a + 8); h = 16; } if (!n) n = z - a; if (n < h) break; r.push({ type: name(a + 4), at: a, a: a + h, z: Math.min(z, a + n) }); a += n; } return r; };
+  const find = (b, ...path) => path.reduce((x, t) => x && boxes(x.a, x.z).find(y => y.type == t), b);
+  const top = boxes(0, u8.length), moov = top.find(b => b.type == 'moov');
+  if (top[0]?.type != 'ftyp' || !moov) return null;
+  for (const trak of boxes(moov.a, moov.z).filter(b => b.type == 'trak')) {
+    const stbl = find(trak, 'mdia', 'minf', 'stbl'), stsd = find(stbl, 'stsd'); if (!stsd || name(stsd.a + 12) != 'mp4a') continue;
+    const entry = stsd.a + 8, ext = [0, 16, 36][v.getUint16(entry + 16)] ?? 0;
+    const esds = boxes(entry + 36 + ext, entry + u32(entry)).find(b => b.type == 'esds'); if (!esds) return null;
+    // descriptors: 3 (elementary stream) > 4 (decoder) > 5 (the two bytes that describe the AAC)
+    let p = esds.a + 4, asc = 0; const len = () => { let n = 0, b; do { b = u8[p++]; n = n << 7 | b & 127; } while (b & 128); return n; };
+    while (p < esds.z && !asc) { const tag = u8[p++], n = len(); if (tag == 3) { const f = u8[p + 2]; p += 3 + (f & 128 ? 2 : 0) + (f & 64 ? 1 + u8[p + 3 + (f & 128 ? 2 : 0)] : 0) + (f & 32 ? 2 : 0); } else if (tag == 4) p += 13; else if (tag == 5) asc = p; else p += n; }
+    if (!asc) return null;
+    // Plain AAC (2), or HE-AAC (5, and 29 with one stored channel), common in low bitrate files. HE-AAC is a plain AAC
+    // stream at half the rate plus extra data for the high notes, so its frames can be handed over as plain AAC too.
+    const kind = u8[asc] >> 3, sr = (u8[asc] & 7) << 1 | u8[asc + 1] >> 7, ch = u8[asc + 1] >> 3 & 15, he = kind == 5 || kind == 29;
+    if (kind != 2 && !he || sr > 12 || !ch || ch > 2) return null;
+    if (he ? (u8[asc + 1] & 7) << 1 == 14 || (u8[asc + 2] >> 2 & 31) != 2 || u8[asc + 2] & 2 : u8[asc + 1] & 4) return null; // 1024 samples a frame only
+    const sampleRate = [96000, 88200, 64000, 48000, 44100, 32000, 24000, 22050, 16000, 12000, 11025, 8000, 7350][sr];
+    const at = [], size = [], stsz = find(stbl, 'stsz'), stsc = find(stbl, 'stsc'), stco = find(stbl, 'stco'), co64 = find(stbl, 'co64'), off = stco || co64;
+    if (stsz && stsc && off) {
+      const same = u32(stsz.a + 4), total = u32(stsz.a + 8), runs = u32(stsc.a + 4), chunks = u32(off.a + 4);
+      for (let c = 0, r = 0; c < chunks && size.length < total; c++) {
+        while (r + 1 < runs && u32(stsc.a + 8 + 12 * (r + 1)) <= c + 1) r++;
+        let q = stco ? u32(off.a + 8 + 4 * c) : u64(off.a + 8 + 8 * c);
+        for (let k = u32(stsc.a + 12 + 12 * r); k-- && size.length < total;) { const n = same || u32(stsz.a + 12 + 4 * size.length); at.push(q); size.push(n); q += n; }
+      }
+    }
+    const id = u32(find(trak, 'tkhd').a + (u8[find(trak, 'tkhd').a] ? 20 : 12));
+    const trex = boxes(find(moov, 'mvex')?.a ?? 0, find(moov, 'mvex')?.z ?? 0).find(b => b.type == 'trex' && u32(b.a + 4) == id), usual = trex ? u32(trex.a + 16) : 0;
+    for (const moof of top.filter(b => b.type == 'moof')) for (const traf of boxes(moof.a, moof.z).filter(b => b.type == 'traf')) {
+      const inside = boxes(traf.a, traf.z), tfhd = inside.find(b => b.type == 'tfhd'); if (!tfhd || u32(tfhd.a + 4) != id) continue;
+      const f = u32(tfhd.a) & 0xffffff; let q = tfhd.a + 8, base = moof.at, std = usual;
+      if (f & 1) { base = u64(q); q += 8; } if (f & 2) q += 4; if (f & 8) q += 4; if (f & 16) std = u32(q);
+      let pos = base;
+      for (const trun of inside.filter(b => b.type == 'trun')) {
+        const g = u32(trun.a) & 0xffffff; let n = u32(trun.a + 4), w = trun.a + 8; if (g & 1) { pos = base + v.getInt32(w); w += 4; } if (g & 4) w += 4;
+        while (n--) { if (g & 0x100) w += 4; const s = g & 0x200 ? u32(w) : std; if (g & 0x200) w += 4; if (g & 0x400) w += 4; if (g & 0x800) w += 4; at.push(pos); size.push(s); pos += s; }
+      }
+    }
+    if (!size.length || at.some((q, i) => q + size[i] > u8.length)) return null;
+    // the edit list says how much of the start is the encoder warming up
+    const elst = find(trak, 'edts', 'elst'), mdhd = find(trak, 'mdia', 'mdhd'), scale = u32(mdhd.a + (u8[mdhd.a] ? 20 : 12));
+    let skip = 0; if (elst) { const big = u8[elst.a]; for (let i = 0, q = elst.a + 8; i < u32(elst.a + 4); i++, q += big ? 20 : 12) { const m = big ? u64(q + 8) : v.getInt32(q + 4); if (m >= 0 && m < 2 ** 40) { skip = m / scale; break; } } }
+    return { at, size, sr, ch, sampleRate, skip };
+  }
+  return null;
+}
+
+// Frames a..z as an .aac file: each frame gets a 7-byte ADTS header.
+function adts(u8, t, a, z) {
+  let n = 0; for (let i = a; i < z; i++) n += t.size[i] + 7;
+  const out = new Uint8Array(n);
+  for (let i = a, p = 0; i < z; i++) { const s = t.size[i] + 7;
+    out.set([0xff, 0xf1, 1 << 6 | t.sr << 2 | t.ch >> 2, (t.ch & 3) << 6 | s >> 11, s >> 3 & 255, (s & 7) << 5 | 31, 0xfc], p);
+    out.set(u8.subarray(t.at[i], t.at[i] + t.size[i]), p + 7); p += s; }
+  return out.buffer;
+}
+
+async function unpackPieces(u8, rate, onProgress = () => {}) {
+  const t = aacFrames(u8); if (!t) return null;
+  // pieces and leads are multiples of 5 frames: a whole number of samples at 22050 Hz, so the joins line up
+  const total = t.size.length, per = 5 * Math.round(PIECE * t.sampleRate / 5120), hop = 1024 * rate / t.sampleRate, skip = Math.round(t.skip * rate);
+  const y = new Float32Array(Math.round(total * hop) - skip), Ctx = window.OfflineAudioContext || webkitOfflineAudioContext;
+  for (let a = 0; a < total; a += per) {
+    const z = Math.min(total, a + per), from = Math.max(0, a - LEAD), to = Math.min(total, z + LEAD);
+    const b = await inTime(new Ctx(1, 1, rate).decodeAudioData(adts(u8, t, from, to)), 'the browser got stuck unpacking it');
+    const c = Array.from({ length: Math.min(2, b.numberOfChannels) }, (_, i) => b.getChannelData(i)), lost = Math.round((to - from) * hop) - b.length;
+    const shift = Math.round(from * hop) + (lost > hop / 2 ? lost : 0); // Firefox leaves out the first frame of a piece
+    for (let i = Math.max(skip, Math.round(a * hop)), end = Math.min(y.length + skip, Math.round(z * hop)); i < end; i++) { const l = c[0][i - shift] || 0; y[i - skip] = c[1] ? (l + (c[1][i - shift] || 0)) / 2 : l; }
+    onProgress(z / total);
+  }
+  return y;
+}
+'use strict';
+const $ = i => document.getElementById(i);
+const TAALS = [['Teentaal', 16, [4, 4, 4, 4]], ['Ektaal', 12, [2, 2, 2, 2, 2, 2]], ['Jhaptaal', 10, [2, 3, 2, 3]], ['Rupak', 7, [3, 2, 2]], ['Keherwa', 8, [4, 4]], ['Dadra', 6, [3, 3]], ['Matta taal', 9, [2, 2, 2, 3]], ['Tilwada', 16, [4, 4, 4, 4]], ['Jhoomra', 14, [3, 4, 3, 4]], ['Deepchandi', 14, [3, 4, 3, 4]], ['Ada Chautal', 14, [2, 2, 2, 2, 2, 2, 2]], ['Dhamar', 14, [5, 2, 3, 4]], ['Chautal', 12, [2, 2, 2, 2, 2, 2]], ['Sultaal', 10, [2, 2, 2, 2, 2]], ['Tivra', 7, [3, 2, 2]], ['Rudra taal', 11, []], ['Pancham Sawari', 15, []]];
+const RATE = 22050, SPAN = 5, vibhag = n => TAALS.find(t => t[0] == n)?.[2] || [], clock = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+$('taal').innerHTML = '<option value="">Choose the taal</option>' + TAALS.map(t => `<option value="${t[0]}">${t[0]} (${t[1]} matras)</option>`).join('') + '<option value="Other">Other, type the matras</option><option value="Not sure">Not sure</option>';
+
+// file: name and length of the recording. D: what the tracker found. M: what the listener marked.
+// A sam: tap (when the button was pressed), at (moved to this moment by hand), t and beat (where it landed in D.beats).
+// A sam with sec starts a new section there; M.head belongs to the first section. sec.gap: the playing left the taal at that time and comes back with this sam.
+// M.to: the taal stops there for good.
+const blank = () => ({ taal: '', matras: 0, factor: 1 }), fresh = () => ({ head: blank(), sams: [], raag: '', note: '', from: null, to: null });
+let file = null, buf = null, D = null, M = fresh(), ctx = null, src = null, pos = 0, t0 = 0, playing = false, sel = null, clickAt = 0, shown = -1, heard = null, more = null, passed = '', last = '';
+const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } } };
+
+// ---- tracker
+const worker = new Worker(URL.createObjectURL(new Blob([$('wk').textContent], { type: 'text/javascript' })));
+let job = 0, wait = null, asked = null, again = false, busy = false;
+worker.onmessage = e => { const m = e.data; if (!wait || m.id != wait.id) return; if (m.progress != null) return wait.progress(m.progress); const w = wait; wait = null; m.error ? w.fail(Error(m.error)) : w.done(m); };
+const ask = (msg, move, progress) => new Promise((done, fail) => { wait = { id: ++job, done, fail, progress }; worker.postMessage({ ...msg, id: job }, move || []); });
+const groups = () => { const g = [{ of: M.head, sams: [] }]; for (const s of M.sams) { if (s.sec) g.push({ of: s.sec, sams: [] }); g.at(-1).sams.push(s); } return g; };
+// count the matras again from the marks as they are now; a change made meanwhile starts another round
+async function fill() {
+  if (busy) { again = true; return; } busy = true;
+  const F = file;
+  do { again = false; const g = groups().filter(x => x.sams.length); if (!g.length) { D.beats = []; D.secs = []; break; } report();
+    try { const r = await ask({ fill: g.map(x => ({ n: x.of.matras, factor: x.of.factor || 1, laya: startLaya(x.sams[0].at ?? x.sams[0].tap, x.of.matras), gap: x.of.gap ?? null, taps: x.sams.map(s => ({ t: s.at ?? s.tap, exact: s.at != null, force: !!s.force })) })), from: M.from, to: M.to });
+      if (again) continue; D.beats = r.beats; D.secs = r.sections; g.forEach((x, i) => x.sams.forEach((s, k) => { s.beat = r.sections[i].marks[k]; s.t = r.beats[s.beat]; s.off = r.sections[i].off.find(o => o.i == k) || null; })); }
+    catch (err) { if (file == F) { $('fit').textContent = 'The matras could not be counted: ' + err.message; busy = false; } return; }
+  } while (again);
+  busy = false; report(); remember();
+}
+
+// ---- cycles found without marks: D.cycles = [{ from, to, sure, readings: [{ matras, laya: [start, end] }] }], likeliest reading first
+const cycleAt = (t, slack = 0) => D.cycles.find(c => t >= c.from && t <= c.to) || D.cycles.find(c => t >= c.from - slack && t <= c.to + slack) || null;
+const layaAt = (c, r, t) => r.laya[0] + (r.laya[1] - r.laya[0]) * Math.min(1, Math.max(0, (t - c.from) / (c.to - c.from)));
+// matras a minute to start counting from at moment t, for a taal of n matras (0: not chosen yet); 0 when nothing found there agrees with n
+function startLaya(t, n) { const c = cycleAt(t, 25), r = c && (n ? c.readings.find(r => r.matras == n) : c.readings[0]); return r ? layaAt(c, r, t) : 0; }
+const about = r => { const [a, b] = r.laya.map(Math.round); return Math.abs(a - b) < 5 ? `about ${a} a minute` : `about ${a} to ${b} a minute`; };
+
+// ---- position and playing
+const at = s => s.t ?? s.at ?? s.tap;
+const end = () => file.duration - .05;
+const now = () => playing ? Math.min(end(), Math.max(pos, pos + ctx.currentTime - t0 - (ctx.outputLatency || ctx.baseLatency || 0))) : pos;
+const near = t => { const b = D.beats; if (!b.length) return -1; const l = Math.max(0, floorBeat(t)), h = Math.min(b.length - 1, l + 1); return t - b[l] < b[h] - t ? l : h; };
+const floorBeat = t => { let l = -1, h = D.beats.length; while (h - l > 1) { const m = l + h >> 1; D.beats[m] <= t + .02 ? l = m : h = m; } return l; };
+const sections = () => groups().map((g, i) => ({ ...g, beat: i ? g.sams[0].beat ?? 1e9 : -1 }));
+const secAt = b => { const a = sections(); let i = 0; while (a[i + 1] && a[i + 1].beat <= b) i++; return i; };
+const same = ({ taal, matras, factor }) => ({ taal, matras, factor }), alikeSet = (a, b) => a.taal == b.taal && a.matras == b.matras && (a.factor || 1) == (b.factor || 1);
+const gaps = () => [...M.sams.filter(s => s.sec?.gap != null).map(s => ({ from: s.sec.gap, to: at(s), sam: s })), ...(M.to != null && M.sams.length ? [{ from: M.to, to: null }] : [])], gapAt = t => gaps().find(g => t >= g.from - .02 && t < (g.to ?? 1e9) - .03) || null;
+const placed = g => g.sams.filter(s => s.beat != null);
+const count = (b, q = sections()) => { if (b < 0) return 0; let i = 0; while (q[i + 1] && q[i + 1].beat <= b) i++; const n = q[i].of.matras, s = placed(q[i]); if (!s.length || !n) return 0; let a = s[0]; for (const x of s) if (x.beat <= b) a = x; return ((b - a.beat) % n + n) % n + 1; };
+function play() { ctx ??= new (window.AudioContext || webkitAudioContext)(); ctx.resume(); src = ctx.createBufferSource(); src.buffer = buf; src.connect(ctx.destination); t0 = ctx.currentTime + .06; src.start(t0, pos); playing = true; clickAt = pos; $('play').textContent = 'Pause'; }
+function stop() { if (!playing) return; const p = now(); playing = false; src.stop(); src.disconnect(); pos = p; $('play').textContent = 'Play'; }
+function seek(t) { const p = playing; stop(); pos = Math.min(end() - .1, Math.max(0, t)); if (p) play(); }
+setInterval(() => { if (!playing || !$('click').checked) return; const h = pos + ctx.currentTime - t0 + .25, b = D.beats, q = sections();
+  for (let i = floorBeat(clickAt) + 1; i < b.length && b[i] < h; i++) { clickAt = b[i]; const c = count(i, q), at = t0 + b[i] - pos; if (at < ctx.currentTime) continue; const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = c == 1 ? 1900 : 1150; g.gain.setValueAtTime(c == 1 ? .5 : .22, at); g.gain.exponentialRampToValueAtTime(.001, at + .05); o.connect(g).connect(ctx.destination); o.start(at); o.stop(at + .06); } }, 60);
+
+// ---- drawing
+const probe = document.createElement('i'), C = {}; probe.hidden = true; document.body.append(probe);
+const colours = () => { for (const k of ['ink', 'muted', 'line', 'accent', 'sam', 'onsam', 'stroke']) { probe.style.color = `var(--${k})`; C[k] = getComputedStyle(probe).color; } };
+colours(); matchMedia('(prefers-color-scheme:dark)').addEventListener('change', colours);
+const sheet = c => { const d = devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight; if (c.width != Math.round(w * d) || c.height != Math.round(h * d)) { c.width = Math.round(w * d); c.height = Math.round(h * d); } const g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h); return [g, w, h]; };
+function draw() {
+  requestAnimationFrame(draw); if (!D) return; let t = now(); if (playing && t >= end() - .02) { stop(); t = pos; }
+  const q = sections(), bi = floorBeat(t); const G = gaps(), out = gapAt(t), side = `${M.sams.includes(sel) ? '' : M.sams.filter(s => at(s) < t).length} ${out?.from ?? ''}`; if (secAt(bi) != shown || cycleAt(t) != heard || side !== passed) { passed = side; report(); }
+  const inside = !out && D.beats.length && t > D.beats[0] - .02 && t < D.beats.at(-1) + 2, c = inside ? count(bi, q) : 0, txt = c ? String(c) : ''; if (txt != last) { last = txt; $('matra').textContent = txt; $('matra').className = c == 1 ? 'sam' : ''; }
+  let [g, w, h] = sheet($('strip')); const x = s => w / 2 + (s - t) * w / SPAN, a = t - SPAN / 2, z = t + SPAN / 2, base = h - 26;
+  g.fillStyle = C.stroke; for (let k = Math.max(0, Math.floor(a / D.step)), e = Math.min(D.strokes.length, Math.ceil(z / D.step)); k < e; k++) { const v = D.strokes[k] / 99 * (base - 34); g.fillRect(x(k * D.step), base - v, Math.max(1.5, w / SPAN * D.step - .6), v); }
+  g.font = '14px system-ui,sans-serif'; g.textAlign = 'center';
+  for (let i = Math.max(0, floorBeat(a)); i < D.beats.length && D.beats[i] < z + .3; i++) { const n = count(i, q), X = x(D.beats[i]); if (n == 1) { g.fillStyle = C.sam; g.globalAlpha = .55; g.fillRect(X - 1, 24, 2, base - 24); g.globalAlpha = 1; } else { g.fillStyle = C.muted; g.fillRect(X - .5, base - 12, 1, 12); } g.fillStyle = n == 1 ? C.sam : C.muted; if (n) g.fillText(n, X, h - 8); }
+  for (const v of G) { const l = Math.max(0, x(v.from)), e = Math.min(w, x(v.to ?? file.duration)); if (e <= l) continue; g.fillStyle = C.muted; g.globalAlpha = .16; g.fillRect(l, 0, e - l, h); g.globalAlpha = 1; if (e - l > 70) { g.font = '14px system-ui,sans-serif'; g.fillText('No taal', (l + e) / 2, h - 8); } }
+  for (const s of M.sams) { const X = x(s.t ?? s.tap); if (X < -60 || X > w + 60) continue; g.fillStyle = C.sam; g.fillRect(X - 1.5, 0, 3, base); const W = s.sec ? 58 : 24; g.beginPath(); g.roundRect(X - W, 2, 2 * W, 24, 5); g.fill(); g.fillStyle = C.onsam; g.font = '700 14px system-ui,sans-serif'; g.fillText(s.sec ? s.sec.gap != null ? 'Taal is back' : 'New section' : 'Sam', X, 19); if (s == sel) { g.strokeStyle = C.ink; g.lineWidth = 2; g.stroke(); } }
+  g.fillStyle = C.accent; g.fillRect(w / 2 - 1, 0, 2, h);
+  [g, w, h] = sheet($('over')); const o = s => s / file.duration * w; g.fillStyle = C.line; g.fillRect(0, h - 20, w, 4); if (D.beats.length) { g.fillStyle = C.stroke; g.fillRect(o(D.beats[0]), h - 20, o(D.beats.at(-1)) - o(D.beats[0]), 4); g.fillStyle = C.line; for (const v of G) if (v.to) g.fillRect(o(v.from), h - 20, o(v.to) - o(v.from), 4); }
+  g.fillStyle = C.sam; for (const s of M.sams) g.fillRect(o(s.t ?? s.tap) - 1.5, h - 32, 3, 28); g.fillStyle = C.accent; g.beginPath(); g.arc(Math.min(w - 7, Math.max(7, o(t))), h - 18, 7, 0, 7); g.fill();
+  g.fillStyle = C.muted; g.font = '13px system-ui,sans-serif'; g.textAlign = 'left'; g.fillText(clock(t), 8, 16); g.textAlign = 'right'; g.fillText(clock(file.duration), w - 8, 16);
+}
+
+// ---- taals that fit
+// how alike the strokes are n matras apart, from matra a to matra z
+function alike(n, a, z) { const b = D.beats, v = []; for (let i = a; i < z && i + 1 < b.length; i++) { const w = (b[i + 1] - b[i]) / 4; for (let q = 0; q < 4; q++) { const k = Math.round((b[i] + q * w - w / 2) / D.step), e = Math.round((b[i] + q * w + w / 2) / D.step); let m = 0; for (let j = Math.max(0, k); j < e; j++) m = Math.max(m, D.strokes[j] || 0); v.push(m); } }
+  const L = n * 4, N = v.length - L; if (N < n * 4) return 0; let x = 0, y = 0, xx = 0, yy = 0, xy = 0; for (let i = 0; i < N; i++) { const p = v[i], q = v[i + L]; x += p; y += q; xx += p * p; yy += q * q; xy += p * q; } return (xy - x * y / N) / Math.sqrt((xx - x * x / N) * (yy - y * y / N) || 1); }
+function guesses(i, q) { const s = placed(q[i]); if (s.length < 2) return []; const g = s.slice(1).map((x, k) => x.beat - s[k].beat), a = Math.max(0, s[0].beat - 32), z = Math.min(q[i + 1]?.beat ?? 1e9, s.at(-1).beat + 160, D.beats.length), out = [];
+  for (const n of new Set(TAALS.map(t => t[1]))) for (const [f, how] of [[1, ''], [2, 'matras half as fast'], [.5, 'matras twice as fast']]) { const span = n * f; if (span % 1) continue; const ok = g.filter(v => v % span == 0).length; if (ok * 2 < g.length || !ok) continue; const exact = g.filter(v => v == span).length / g.length; if (f != 1 && !exact) continue; out.push({ n, f, how, ok, of: g.length, score: ok / g.length + alike(span, a, z) + .3 * exact - (f == 1 ? 0 : 1) }); }
+  return out.sort((a, b) => b.score - a.score).filter((g, i, a) => a.findIndex(x => x.n == g.n) == i).slice(0, 4); }
+
+// ---- what is written above and below the strip
+const speed = (a, z) => { const b = D.beats, w = Math.min(18, z - a); if (w < 2) return ''; const f = i => Math.round(60 * w / (b[i + w] - b[i])), x = f(a), y = f(z - w); return Math.abs(x - y) < 3 ? `${x} matras a minute` : `${x} to ${y} matras a minute`; };
+function span(i, q) { const s = placed(q[i]), a = i ? q[i].beat : 0, z = q[i + 1] ? Math.min(q[i + 1].beat - (q[i + 1].of.gap != null ? 1 : 0), D.beats.length - 1) : D.beats.length - 1, n = q[i].of.matras; return { a, z, cut: q[i + 1] && n && s.length ? ((z - s.at(-1).beat) % n + n) % n : 0 }; }
+// The answer at the top of the card: the listener's taal once chosen, before that what fits their sams or was found without them.
+function answer(q, i, h, r) {
+  const o = q[i].of, n = o.matras, s = placed(q[i]), laya = r && s.length && !busy ? speed(r.a, r.z).replace(' matras', '') : '', gaps = s.slice(1).map((x, j) => x.beat - s[j].beat); let say = '', hint = '', chips = [];
+  // before any cycle, or between two, the next one is shown; with sections only the one playing, as each has its own taal
+  const c = h || (q.length > 1 || s.length ? null : D.cycles.find(x => x.from > now()) || D.cycles.at(-1)), top = c?.readings[0], chip = (t, note, factor) => { const b = document.createElement('button'), e = document.createElement('small'); e.textContent = note == null ? '' : ` ${t[1]} matras${note}`; b.append(t[0], e); b.onclick = () => { o.taal = t[0]; o.matras = t[1]; o.factor = factor; edit(); }; return b; };
+  const heardChips = l => l.flatMap(x => TAALS.filter(t => t[1] == x.matras).map(t => chip(t, x == top ? null : ', ' + about(x), c.readings.find(y => y.matras == x.matras).laya[0] / x.laya[0])));
+  const g = busy ? null : gapAt(now());
+  if (g) { say = g.to ? `The taal doesn't fit here, ${clock(g.from)} to ${clock(g.to)}` : `The taal stops at ${clock(g.from)}`; hint = g.to ? `It resumes with the sam at ${clock(g.to)}.` : 'If it comes back later, go there and mark the sam. Otherwise leave it like this.'; }
+  else if (n) { const f = !laya && c && c.readings.find(x => x.matras == n); say = [o.taal == 'Other' ? '' : o.taal, `${n} matras`, laya || (f && !s.length ? about(f) : '')].filter(Boolean).join(', '); if (!M.sams.length) hint = 'Now play, and mark a sam to fill in the matras.'; }
+  else if (gaps.length) { say = `${[...new Set(gaps)].join(', ')} matras between your sams${laya ? ', ' + laya : ''}`; const G = guesses(i, q); hint = G.length ? 'These taals fit, best match first. Tap one to use it.' : 'No taal in my list fits. Check the marks, or choose Other.';
+    chips = G.flatMap(g => TAALS.filter(t => t[1] == g.n).map(t => chip(t, `${g.how ? ', ' + g.how : ''}${g.ok < g.of ? `, fits ${g.ok} of ${g.of} gaps` : ''}`, (o.factor || 1) * g.f))).slice(0, 8); }
+  else if (c) { say = `${top.matras} matras, ${laya || about(top)}${s.length ? '' : `, from ${clock(c.from)}`}${c.sure == 'high' ? '' : ', not sure'}`; hint = 'Found by itself. Tap the taal if you agree.'; chips = heardChips([top]);
+    const rest = heardChips(c.readings.slice(1, 3)); if (rest.length) { if (more == c || !chips.length) chips.push(...rest); else { const b = document.createElement('button'); b.className = 'more'; b.textContent = `More (${rest.length})`; b.onclick = () => { more = c; report(); }; chips.push(b); } } }
+  else if (s.length) { say = `Matras found${laya ? ', ' + laya : ''}`; hint = 'Choose the taal, or mark one more sam to see which taals fit.'; }
+  else { say = D.cycles.length ? 'No steady cycle found here' : 'No steady cycle found'; hint = 'Mark two sams to see which taals fit, or choose the taal.'; }
+  $('say').textContent = say; $('hint').textContent = hint; $('hint').hidden = !hint; $('chips').replaceChildren(...chips);
+  // until the taal is chosen the box never shrinks, so that the button for marking stays put while listening
+  const box = $('answer'); box.style.minHeight = n ? '' : Math.max(parseFloat(box.style.minHeight) || 0, box.offsetHeight) + 'px';
+}
+function report() {
+  if (!D) return; const q = sections(), i = secAt(floorBeat(now())), o = q[i].of, n = o.matras, s = placed(q[i]), ready = D.beats.length > 0; shown = i;
+  $('taalname').textContent = q.length > 1 ? `Taal, section ${i + 1}` : 'Taal'; if (document.activeElement != $('taal')) { $('taal').value = o.taal; $('matras').hidden = o.taal != 'Other'; if (document.activeElement != $('matras')) $('matras').value = o.matras || ''; }
+  const out = gapAt(now()); $('of').textContent = out ? 'No taal here' : n && s.length ? `of ${n}` : s.length ? 'Choose the taal, or mark one more sam' : 'Play, then tap on the sam';
+  const bad = busy ? null : s.find(x => x.off), k = s.indexOf(bad); let m = '';
+  if (busy) m = 'Counting the matras…'; else if (out && !bad) m = '';
+  else if (bad) m = `Between the sams at ${clock(s[k - 1].t)} and ${clock(bad.t)} I count ${bad.off.count} matras, which isn't a multiple of ${n}. If a mark is wrong, correct it. If not, choose what happened:`;
+  else if (n && s.length == 1) m = "Matras filled in from your sam. Listen on and check that 1 keeps landing on sam. Mark another sam where it doesn't.";
+  else if (n && s.length > 1) m = `All ${s.length} sams ${q.length > 1 ? 'in this section ' : ''}fit: every gap is a whole number of ${n}-matra cycles.`;
+  $('fit').textContent = m; $('fit').className = bad ? 'warn' : '';
+  $('force').hidden = !bad?.off.canFit; if (bad) { $('force').textContent = 'Both marks are right, make the matras fit'; $('force').onclick = () => { bad.force = true; edit(); }; }
+  const h = heard = cycleAt(now()), r = ready ? span(i, q) : null; if (!busy || n) answer(q, i, h, r);
+  $('left').hidden = !bad; $('left').onclick = () => { const j = s[k - 1].beat + (bad.off.quiet ?? Math.max(0, Math.floor(bad.off.count / n) - 1) * n); bad.sec = { ...same(o), gap: +(D.beats[j] + .05).toFixed(3) }; sel = null; stop(); pos = bad.sec.gap; edit(); };
+  $('stopt').hidden = busy || !M.sams.length || now() <= at(M.sams[0]) + .05; $('stopt').textContent = out ? 'Taal stops here instead' : 'Taal stops here'; $('nogap').hidden = busy || !out;
+  $('nogap').onclick = () => { if (!out.sam) M.to = null; else { const j = groups().findIndex(x => x.of == out.sam.sec); if (alikeSet(out.sam.sec, groups()[j - 1].of)) delete out.sam.sec; else delete out.sam.sec.gap; } edit(); };
+  $('found').hidden = !D.cycles.length; $('hearlist').replaceChildren(...D.cycles.map(x => { const b = document.createElement('button'), e = document.createElement('small'); b.setAttribute('aria-current', x == h); e.textContent = `${x.readings[0].matras} matras, ${about(x.readings[0])}${x.sure == 'high' ? '' : ', not sure'}`; b.append(`${clock(x.from)} to ${clock(x.to)}`, e); b.onclick = () => { sel = null; seek(Math.max(x.from, now() >= x.from && now() <= x.to ? now() : x.from)); report(); }; return b; }));
+  const c = M.sams.includes(sel) ? sel : bad; $('sec').hidden = busy || !c || M.sams[0] == c || c.sec?.gap != null; if (c) $('sec').textContent = c == bad && c != sel ? `The sam moved: new section from ${clock(c.t)}` : c.sec ? `Join the section at ${clock(c.t)} to the one before` : `New section from the sam at ${clock(c.t)}`;
+  $('sec').onclick = () => { if (c.sec) delete c.sec; else { const p = groups().find(g => g.sams.includes(c)).of, y = cycleAt(c.t); c.sec = y && p.matras && !y.readings.some(r => r.matras == p.matras) ? blank() : same(p); } delete c.force; sel = c; if (!playing) pos = c.t; edit(); };
+  $('slow').disabled = busy || !s.length || (o.factor || 1) >= 16; $('fast').disabled = busy || !s.length || (o.factor || 1) <= .25;
+  $('secs').hidden = q.length < 2 || busy; if (q.length > 1 && !busy) $('seclist').replaceChildren(...q.flatMap((x, j) => { const { a, z, cut } = span(j, q), b = document.createElement('button'), e = document.createElement('small'); b.setAttribute('aria-current', j == i && !out); e.textContent = [speed(a, z), cut ? `last cycle is cut at ${cut} of ${x.of.matras} matras` : ''].filter(Boolean).join(', '); b.append(`${j + 1}. ${clock(D.beats[a])} to ${clock(D.beats[z])}, ${x.of.taal || 'taal not chosen'}`, e); b.onclick = () => { sel = null; seek(D.beats[a]); report(); }; if (x.of.gap == null) return b; const d = document.createElement('button'); d.setAttribute('aria-current', out?.sam?.sec == x.of); d.textContent = `Taal doesn't fit, ${clock(x.of.gap)} to ${clock(D.beats[a])}`; d.onclick = () => { sel = null; seek(x.of.gap); report(); }; return [d, b]; }));
+  const on = M.sams.includes(sel); $('samedit').hidden = !on; $('samnav').hidden = !M.sams.length; $('samno').textContent = on ? `Sam ${M.sams.indexOf(sel) + 1} of ${M.sams.length}, ${clock(at(sel))}` : `${M.sams.length} sam${M.sams.length > 1 ? 's' : ''} marked`; $('samback').disabled = !before(); $('samfwd').disabled = !after(); $('prev').disabled = $('next').disabled = busy || !on || sel.beat == null; $('auto').hidden = M.from == null && M.to == null; $('from').disabled = !ready; $('keep').hidden = false; $('save').disabled = busy || !ready;
+}
+
+// ---- edits
+const edit = () => { remember(); fill(); };
+const nearest = (t, max) => M.sams.reduce((a, s) => Math.abs(at(s) - t) <= (a ? Math.abs(at(a) - t) : max) ? s : a, null);
+// after moving through the recording: the sam at the line is the one to correct, and one that has left the screen is let go
+const settle = () => { const t = now(); sel = nearest(t, .5) || (M.sams.includes(sel) && Math.abs(at(sel) - t) < SPAN / 2 ? sel : null); report(); };
+const goTo = s => { if (!s) return; stop(); sel = s; pos = at(s); report(); };
+const before = () => { const t = M.sams.includes(sel) ? at(sel) : now(); return M.sams.findLast(s => s != sel && at(s) < t); }, after = () => { const t = M.sams.includes(sel) ? at(sel) : now(); return M.sams.find(s => s != sel && at(s) > t); };
+$('samback').onclick = () => goTo(before()); $('samfwd').onclick = () => goTo(after());
+// a sam marked where there was no taal is where it comes back
+const resume = (s, next, of) => { if (M.to != null && s.tap > M.to) { s.sec = { ...same(of), gap: M.to }; M.to = null; }
+  else if (next?.sec?.gap != null && s.tap > next.sec.gap) { s.sec = { ...same(of), gap: next.sec.gap }; if (alikeSet(next.sec, of)) delete next.sec; else delete next.sec.gap; } };
+$('stopt').onclick = () => { const t = +now().toFixed(3), i = M.sams.findIndex(s => at(s) > t + .05), next = M.sams[i]; if (!i) return; if (!next) M.to = t; else if (next.sec) next.sec.gap = t; else next.sec = { ...same(groups().find(g => g.sams.includes(next)).of), gap: t }; sel = null; edit(); };
+$('mark').onclick = () => { const tap = +now().toFixed(3), same = M.sams.find(s => Math.abs((s.t ?? s.tap) - tap) < .15); if (same) { sel = same; return report(); } const s = { tap }; M.sams.push(s); M.sams.sort((a, b) => (a.t ?? a.tap) - (b.t ?? b.tap)); if (M.sams[0] == s && M.sams[1]) { const n = M.sams[1]; if (n.sec) s.sec = undefined; } const i = M.sams.indexOf(s); if (i) resume(s, M.sams[i + 1], groups().find(g => g.sams.includes(s)).of); sel = s; edit(); };
+const move = d => { const b = sel.beat + d; if (b < 0 || b >= D.beats.length || M.sams.some(x => x != sel && x.beat == b)) return; sel.at = D.beats[b]; delete sel.force; if (!playing) pos = sel.at; edit(); };
+$('prev').onclick = () => move(-1); $('next').onclick = () => move(1);
+$('del').onclick = () => { const i = M.sams.indexOf(sel); M.sams.splice(i, 1); if (sel.sec && i) { if (!M.sams[i]) M.to = sel.sec.gap ?? M.to; else if (!M.sams[i].sec) M.sams[i].sec = sel.sec; else M.sams[i].sec.gap ??= sel.sec.gap; } if (M.sams[0]?.sec) { M.head = same(M.sams[0].sec); delete M.sams[0].sec; } if (!M.sams.length) M.to = null; sel = null; edit(); };
+$('play').onclick = () => playing ? (stop(), settle()) : (pos >= end() - .2 && (pos = 0), play()); $('back').onclick = () => { seek(now() - 5); settle(); }; $('fwd').onclick = () => { seek(now() + 5); settle(); };
+let target = null; const here = () => sections()[secAt(floorBeat(now()))].of; for (const k of ['taal', 'matras']) $(k).addEventListener('focus', () => target = here());
+$('taal').onchange = e => { const t = TAALS.find(t => t[0] == e.target.value), o = target || here(); o.taal = e.target.value; $('matras').hidden = o.taal != 'Other'; o.matras = t ? t[1] : o.taal == 'Other' ? +$('matras').value || 0 : 0; e.target.blur(); target = null; edit(); };
+$('matras').onchange = e => { const v = Math.round(+e.target.value), o = target || here(); o.matras = v >= 2 && v <= 64 ? v : 0; edit(); };
+$('slow').onclick = () => { const o = here(); o.factor = (o.factor || 1) * 2; edit(); }; $('fast').onclick = () => { const o = here(); o.factor = (o.factor || 1) / 2; edit(); };
+$('from').onclick = () => { M.from = +now().toFixed(3); edit(); }; $('auto').onclick = () => { M.from = M.to = null; edit(); };
+let sure = 0; $('clear').onclick = () => { if (Date.now() - sure > 4000) { sure = Date.now(); $('clear').textContent = 'Press again to remove all marks'; setTimeout(() => $('clear').textContent = 'Remove all marks', 4000); return; } sure = 0; $('clear').textContent = 'Remove all marks'; const { raag, note } = M; M = { ...fresh(), raag, note }; sel = null; edit(); };
+$('optbtn').onclick = () => { const h = $('opts').hidden = !$('opts').hidden; $('optbtn').setAttribute('aria-expanded', !h); };
+$('raag').onchange = e => { M.raag = e.target.value.trim(); remember(); }; $('note').onchange = e => { M.note = e.target.value.trim(); remember(); };
+{ let d = null; const c = $('strip');
+  c.onpointerdown = e => { c.setPointerCapture(e.pointerId); d = { x: e.clientX, p: now(), m: 0, was: playing }; };
+  c.onpointermove = e => { if (!d) return; const dx = e.clientX - d.x; if (!d.m && Math.abs(dx) < (e.pointerType == 'mouse' ? 6 : 12)) return; if (!d.m) { stop(); d.m = 1; } pos = Math.min(end() - .1, Math.max(0, d.p - dx * SPAN / c.clientWidth)); };
+  c.onpointerup = e => { if (!d) return; const q = d; d = null; if (q.m) { if (q.was) play(); settle(); return; } const r = c.getBoundingClientRect(), t = now() + (e.clientX - r.left - r.width / 2) * SPAN / r.width, s = nearest(t, 26 * SPAN / r.width); if (s && !playing) goTo(s); else if (s) { sel = s; report(); } else { seek(t); settle(); } };
+  c.onpointercancel = () => { if (d?.m && d.was) play(); d = null; };
+  c.onkeydown = e => { const k = { ArrowLeft: -.1, ArrowRight: .1 }[e.key]; if (k) { e.preventDefault(); seek(now() + k); } };
+  $('over').onclick = e => { const r = e.currentTarget.getBoundingClientRect(); seek((e.clientX - r.left) / r.width * file.duration); settle(); }; }
+addEventListener('keydown', e => { if (/INPUT|SELECT|BUTTON|TEXTAREA/.test(e.target.tagName) || !D) return; if (e.key == ' ') { e.preventDefault(); $('play').click(); } if (e.key == 'm') $('mark').click(); });
+
+// ---- saving. The file has the same fields as the marks in the dataset.
+function record() {
+  const q = sections(), marked = new Set(M.sams.map(s => s.beat)), b = D.beats, ready = b.length > 0;
+  return { recording: file.name, duration: +file.duration.toFixed(2), raag: M.raag, taal: M.head.taal, matras: M.head.matras, vibhag: vibhag(M.head.taal), tabla_from: b[0] ?? null, tabla_to: b.at(-1) ?? null,
+    sams_marked: M.sams.map(s => ({ t: s.t ?? s.at ?? s.tap, tap: s.tap, ...(s.at != null ? { at: s.at } : {}), ...(s.force ? { force: true } : {}), ...(s.sec ? { sec: { ...s.sec } } : {}) })),
+    sams_filled: b.filter((_, i) => !marked.has(i) && count(i, q) == 1), matras_filled: b,
+    sections: ready ? q.map((x, i) => { const { a, z, cut } = span(i, q); return { from: b[a], to: b[z], taal: x.of.taal, matras: x.of.matras, vibhag: vibhag(x.of.taal), lastCycleCutAt: cut }; }) : [],
+    gaps: gaps().map(({ from, to }) => ({ from, to })), factor: M.head.factor || 1, taal_from: M.from, taal_to: M.to, note: M.note, source: `Taal and sams marked by ear in Layalab ${document.querySelector('.ver').textContent}; matras and unmarked sams filled in by its tracker` };
+}
+const keyOf = () => `layalab:${file.name}:${Math.round(file.duration)}`;
+function remember() { if (!file || !D) return; if (!store.set(keyOf(), record())) $('saved').textContent = 'This device could not remember the marks. Save them to a file.'; }
+const num = v => v == null || !isFinite(v) ? null : +v, setup = s => ({ taal: String(s?.taal || ''), matras: Math.round(+s?.matras) || 0, factor: +s?.factor || 1 });
+function restore(r) { if (!r || !Array.isArray(r.sams_marked)) throw Error('this is not a marks file');
+  M = { head: setup(r), raag: String(r.raag || ''), note: String(r.note || ''), from: num(r.taal_from), to: num(r.taal_to), sams: r.sams_marked.filter(s => isFinite(s.t ?? s.tap) && (s.t ?? s.tap) < file.duration).map(s => ({ tap: num(s.tap) ?? +s.t, ...(num(s.at) != null ? { at: +s.at } : {}), t: num(s.t) ?? +s.tap, ...(s.force ? { force: true } : {}), ...(s.sec ? { sec: { ...setup(s.sec), ...(num(s.sec.gap) != null ? { gap: +s.sec.gap } : {}) } } : {}) })).sort((a, b) => a.t - b.t) };
+  if (M.sams[0]?.sec) { M.head = same(M.sams[0].sec); delete M.sams[0].sec; } sel = null; $('raag').value = M.raag; $('note').value = M.note; }
+$('save').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(record(), null, 1)], { type: 'application/json' })); a.download = file.name.replace(/\.[^.]+$/, '') + '.taal.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); $('saved').textContent = `Saved as ${a.download} in your downloads.`; };
+$('open').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { const r = JSON.parse(await f.text()); restore(r); const other = r.recording && r.recording.split('/').pop() != file.name; $('saved').textContent = `Opened ${f.name}.${other ? ` It was made for ${r.recording.split('/').pop()}, so check that it fits this recording.` : ''}`; if (M.sams.length) seek(M.sams[0].t - 3); fill(); } catch (err) { $('saved').textContent = `Could not open ${f.name}: ${err instanceof SyntaxError ? 'this is not a marks file' : err.message}.`; } };
+
+// ---- opening a recording
+let opening = 0;
+$('file').onclick = e => { e.target.value = ''; };
+$('file').onchange = async e => { const f = e.target.files[0]; if (!f) return; const no = ++opening; stop(); D = null; buf = null; $('work').hidden = $('keep').hidden = true; const say = (t, warn) => { $('state').textContent = t; $('state').className = warn ? 'small warn' : 'small'; };
+  try { $('prog').hidden = false; $('prog').value = 0;
+    const step = t => p => { if (no != opening) throw Error('another recording was chosen'); $('prog').value = p; say(`${t} ${Math.round(p * 100)}%`); };
+    step('Reading the file…')(0); const u8 = await readFile(f, step('Reading the file…')); step('Unpacking the audio…')(0);
+    let y = null; try { y = await unpackPieces(u8, RATE, step('Unpacking the audio…')); } catch (err) { if (err?.name != 'EncodingError') throw err; }
+    if (!y) { // MP3, WAV and the rest: all in one go, so there is no progress to show
+      say('Unpacking the audio…'); $('prog').removeAttribute('value'); const slow = setTimeout(() => { if (no == opening) say('Still unpacking the audio. A long recording can be too big for a phone in this format. If nothing happens in a minute, try it as M4A.'); }, 20000);
+      let b; try { b = await new (window.OfflineAudioContext || webkitOfflineAudioContext)(1, 1, RATE).decodeAudioData(u8.buffer); } finally { clearTimeout(slow); } if (no != opening) return;
+      // one channel is enough, and saves memory on a phone
+      y = new Float32Array(b.getChannelData(0)); if (b.numberOfChannels > 1) { const r = b.getChannelData(1); for (let i = 0; i < y.length; i++) y[i] = (y[i] + r[i]) / 2; }
+    }
+    const mono = new AudioBuffer({ length: y.length, sampleRate: RATE, numberOfChannels: 1 }); mono.copyToChannel(y, 0); if (y.length < RATE * 5) throw Error('it is shorter than 5 seconds');
+    say('Listening for the strokes…'); while (busy) await new Promise(r => setTimeout(r, 50));
+    const r = await ask({ audio: y }, [y.buffer], p => { if (no == opening) $('prog').value = p; }); if (no != opening) return;
+    file = { name: f.name, duration: mono.duration }; $('answer').style.minHeight = ''; buf = mono; D = { ...r, beats: [], secs: [] }; M = fresh(); sel = null; pos = 0; shown = -1; $('raag').value = $('note').value = '';
+    const old = store.get(keyOf()); let n = 0; if (old) try { restore(old); n = M.sams.length; } catch { M = fresh(); }
+    say(`${clock(file.duration)} long.${n ? ` Your ${n} mark${n > 1 ? 's' : ''} from last time ${n > 1 ? 'are' : 'is'} back.` : ''}`); if (n) pos = Math.max(0, M.sams[0].t - 3);
+    $('saved').textContent = 'Your marks are also remembered on this device, for when you open the same recording again.'; $('lead').hidden = true; $('work').hidden = $('keep').hidden = false; await fill(); }
+  catch (err) { if (no == opening) say(err?.name == 'EncodingError' ? 'This browser could not read the file. Try MP3, M4A or WAV.' : `Could not open the recording: ${err.message}.`, true); }
+  finally { if (no == opening) $('prog').hidden = true; } };
+draw();
+</script>
+</body></html>
